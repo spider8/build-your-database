@@ -22,11 +22,11 @@ Os arquivos que as suas peças gravam são um banco SQLite de verdade, e o <code
 
 Faz parte do [Learn Things](https://github.com/spider8/learn-things/blob/main/README.pt-BR.md), dez cursos práticos num app de macOS.
 
-![Banco de bolso: os comandos e os resultados à esquerda, o mapa das páginas do arquivo e a divisão de uma página à direita](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/database.png)
+![Banco de bolso: os comandos e os resultados à esquerda, o mapa das páginas do arquivo à direita](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/database.png)
 
 ## O que tem dentro
 
-- **19 checkpoints** com 256 testes, em cinco partes. Parte 1, o arquivo: varint, registro, página e pager. Parte 2, a árvore: cursor, inserir, remover e índice. Parte 3, a consulta: catálogo, operadores, junção e planner. Parte 4, a queda: WAL, recuperação, checkpoint e snapshot. Parte 5, mais perto do SQLite: afinidade de tipo, ALTER TABLE e o índice compartilhado. Você escreve cada peça em TypeScript, dentro do app.
+- **19 checkpoints** com 270 testes, em cinco partes. Parte 1, o arquivo: varint, registro, página e pager. Parte 2, a árvore: cursor, inserir, remover e índice. Parte 3, a consulta: catálogo, operadores, junção e planner. Parte 4, a queda: WAL, recuperação, checkpoint e snapshot. Parte 5, mais perto do SQLite: afinidade de tipo, ALTER TABLE e o índice compartilhado. Você escreve cada peça em TypeScript, dentro do app.
 - **13 leituras**, de uma a três por parte, do que um banco promete ao que um banco de verdade tem além deste curso.
 - **Banco de bolso:** um console de SQL sobre um arquivo no formato do SQLite. Depois de cada comando ele mostra o plano e, passo a passo, que páginas foram lidas, gravadas, divididas e liberadas, e desenha as páginas do arquivo, a árvore da tabela e os quadros do `-wal`.
 - **Queda de energia:** um roteiro roda enquanto o disco anota cada gravação e cada sync; você corta a energia depois de qualquer uma delas e reabre os arquivos, com o log desligado e ligado.
@@ -83,7 +83,7 @@ A parte 5 traz o banco para mais perto do que o SQLite faz: converter valores pe
 | 18 | `renameTable`, `renameColumn`, `addColumn`, `dropColumn` | o `ALTER TABLE` como edição do texto do `CREATE TABLE` na `sqlite_schema`, pelos tokens; linhas antigas que terminam antes e leem o `DEFAULT`, convertido pela afinidade da coluna; e o `DROP COLUMN`, a única forma que regrava linhas |
 | 19 | `shmAppend`, `shmFind`, `shmWriteHeader`, `shmReadHeader`, `shmBeginRead` | o `-shm` no formato do SQLite: uma tabela de hash de página para quadro em cada bloco de 32 KB, um cabeçalho gravado duas vezes para que os leitores não precisem de trava, e marcas de leitura seguras com travas em bytes do arquivo |
 
-Um checkpoint tem uma leitura curta com as regras da peça, um enunciado que lista o que vem pronto e o que os testes cobram, um editor de TypeScript e os testes. **Testar** (⌘↩) roda tudo. Cada teste é uma lista de passos; um passo que falha mostra o valor esperado e o obtido, e uma exceção aponta a linha do seu arquivo.
+Um checkpoint tem uma leitura curta com as regras da peça, um enunciado que lista o que vem pronto e o que os testes cobram, um editor de TypeScript com sugestões depois do ponto e os testes. **Testar** (⌘↩) roda tudo. Cada teste é uma lista de passos; um passo que falha mostra o valor esperado e o obtido, e uma exceção aponta a linha do seu arquivo.
 
 ![Checkpoint Página com a solução de referência: o editor, os testes passando, os passos do primeiro teste e a página desenhada por área](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/courses/database/page.png)
 
@@ -106,7 +106,7 @@ Um console à esquerda e o arquivo à direita. Os comandos são um SQL que roda 
 
 Embaixo de cada comando, o registro diz quantas páginas ele tocou, quantas leu do disco, quantas gravou e quantas dividiu. A barra de passos percorre o mesmo comando um evento por vez: a página já estava no cache, foi lida do disco, saiu do cache para abrir espaço, foi alocada, dividida ou liberada. O pager guarda 16 páginas na memória, então uma tabela grande mostra leituras de verdade.
 
-![Banco de bolso com Minhas peças ligado: os comandos rodam nas oito soluções, e o inspetor mostra o cabeçalho do arquivo e a sqlite_schema](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/courses/database/pocket-mine.png)
+![Banco de bolso com Minhas peças ligado: os comandos rodam nas dezenove soluções, e o inspetor mostra o cabeçalho do arquivo e a sqlite_schema](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/courses/database/pocket-mine.png)
 
 À direita, **Páginas** é o mapa do arquivo: cada página com o número, o tipo e a tabela ou o índice a que pertence, acesa quando o último comando passou por ela. Escolher uma mostra os 4.096 bytes dela divididos em cabeçalho, ponteiros, espaço livre e células. **Árvore** desenha a árvore da tabela ou do índice que você escolher, com os níveis e as folhas. O inspetor mostra o cabeçalho do arquivo (páginas, páginas livres, contador de mudanças, versão do esquema, cada um com o byte onde mora), a `sqlite_schema` com a página raiz de cada tabela e índice e, numa página escolhida, os bytes em hexadecimal e as células na ordem das chaves.
 
@@ -118,7 +118,7 @@ No modo WAL, uma terceira vista, **Log**, lista o `-wal` quadro a quadro: a pág
 
 ![A vista Log depois do exemplo com WAL: seis quadros com as páginas e as somas, o quadro do commit, e a conexão B contando as linhas do snapshot dela](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/courses/database/wal.png)
 
-**Conferir com o SQLite** grava uma cópia do arquivo, e do `-wal` quando ele tem quadros, abre com o `/usr/bin/sqlite3`, roda o `PRAGMA integrity_check`, conta as linhas de cada tabela nos dois bancos e roda de novo o último `SELECT` para comparar as linhas, na ordem quando ele tem `ORDER BY`. **Exportar…** salva o `.db`, e o `-wal` ao lado, para abrir no Terminal ou em outro programa.
+**Conferir com o SQLite** grava uma cópia do arquivo, e do `-wal` quando ele tem quadros, abre com o `/usr/bin/sqlite3`, roda o `PRAGMA integrity_check`, conta as linhas de cada tabela nos dois bancos e roda de novo o último `SELECT` para comparar as linhas, na ordem quando ele tem `ORDER BY`. O banco fica guardado entre uma sessão e outra; a lista de comandos recomeça. **Novo banco vazio…** pergunta antes de apagar as tabelas. **Exportar…** salva o `.db`, e o `-wal` ao lado, para abrir no Terminal ou em outro programa.
 
 ![Conferir com o SQLite depois dos comandos de exemplo: o SQLite 3.54.0 leu todas as páginas, o integrity_check diz ok, e os dois bancos contam 401 clientes](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/courses/database/sqlite.png)
 
@@ -126,7 +126,7 @@ No modo WAL, uma terceira vista, **Log**, lista o `-wal` quadro a quadro: a pág
 
 Três roteiros, cada um rodando enquanto o disco anota cada operação: três transferências entre contas em páginas diferentes, cinquenta inserções numa tabela com índice, e uma transferência, uma inserção, um checkpoint e mais uma transferência. O roteiro aparece comando por comando, com as operações de disco de cada um em fichas embaixo dele (`db p5` grava a página 5 do arquivo, `wal 3·p5` acrescenta o quadro 3 com a página 5, `sync wal`), e uma marca onde cada commit voltou para quem pediu. Clicar numa ficha, ou no controle deslizante, corta a energia logo depois dela.
 
-O disco é um modelo: uma gravação espera num cache até o próximo sync do arquivo dela, e quando a energia acaba o cache **chega ao disco**, **se perde**, ou chega com a **última gravação pela metade**. Os arquivos são refeitos como ficariam, reabertos com as peças em uso e julgados: toda árvore inteira e em ordem, o índice com uma entrada por linha, e as linhas no estado depois da última transação confirmada ou depois da que estava a caminho, nunca uma mistura. **Conferir com o SQLite** abre os mesmos dois arquivos no `sqlite3`.
+O disco é um modelo: uma gravação espera num cache até o próximo sync do arquivo dela, e quando a energia acaba o cache **chega ao disco**, **se perde**, ou chega com a **última gravação pela metade**. Os arquivos são refeitos como ficariam, reabertos com as peças em uso e julgados: toda árvore inteira e em ordem, o índice com uma entrada por linha, e as linhas no estado depois da última transação confirmada ou depois da que estava a caminho, nunca uma mistura. Quando o banco não sobrevive, o veredito lista as contas ou as linhas que não batem, com o valor esperado e o encontrado, e a soma dos saldos. **Conferir com o SQLite** abre os mesmos dois arquivos no `sqlite3`.
 
 Com **Sem log**, as páginas vão direto para o arquivo, e alguns cortes o quebram. Com **WAL**, todo corte sobrevive. **Cortar em todo ponto** tenta todos eles com os três destinos do cache, conta quantos sobrevivem e leva ao primeiro que não sobreviveu.
 
@@ -193,7 +193,7 @@ Linhas maiores que uma página (o limite é 4.061 bytes numa tabela e 1.002 numa
 Os testes do Banco de dados no `swift test` conferem que:
 
 - nos dois idiomas, cada solução de referência passa em todos os testes do checkpoint, e o código inicial falha num valor esperado, e não numa exceção;
-- 210 respostas erradas plausíveis, de 6 a 20 por checkpoint, falham em pelo menos um teste nos dois idiomas;
+- 233 respostas erradas plausíveis, de 6 a 23 por checkpoint, falham em pelo menos um teste nos dois idiomas;
 - um laço infinito estoura o prazo só do teste em que roda;
 - todo passo que desenha uma página ou uma árvore tem a forma que a tela espera;
 - o arquivo que a referência grava passa no `integrity_check` do `/usr/bin/sqlite3` com as mesmas contagens de linhas, e as oito soluções, carregadas como peças suas, gravam o mesmo arquivo que a referência, byte a byte;
