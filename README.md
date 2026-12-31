@@ -264,9 +264,9 @@ cd learn-things && ./build.sh run -route database
 
 | Course | What you build or practice |
 |---|---|
-| [Build Your TCP](https://github.com/spider8/build-your-tcp) | a TCP/IP stack and an HTTP/1.1 server on top of it, piece by piece, in TypeScript |
+| [Networking](https://github.com/spider8/build-your-tcp) | the driver of a network card, the packets, a TCP/IP stack and an HTTP/1.1 server, piece by piece, in TypeScript |
 | [Learn SQL](https://github.com/spider8/learn-sql) | SQL from the relational model to indexes, plans and concurrency, on a real PostgreSQL |
-| [Learn Parsers](https://github.com/spider8/parsers) | grammars and the main parsing techniques, from recursive descent to Earley, with 32 exercises to solve in TypeScript |
+| [Learn Tokenizers and Parsers](https://github.com/spider8/parsers) | a tokenizer written by hand, grammars and the main parsing techniques, from recursive descent to Earley, with 40 exercises to solve in TypeScript |
 | [Learn Rust](https://github.com/spider8/learn-rust) | Rust with the compiler at your side, from ownership to async and unsafe |
 | [Learn Go](https://github.com/spider8/learn-go) | Go from the first program to goroutines, mutexes and generics, graded by `go test` |
 | [Learn Shell](https://github.com/spider8/learn-shell) | shell scripts on the Mac's bash, from `printf` to `trap`, and guides to grep, sed and awk |
