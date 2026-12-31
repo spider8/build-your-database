@@ -26,12 +26,13 @@ Faz parte do [Learn Things](https://github.com/spider8/learn-things/blob/main/RE
 
 ## O que tem dentro
 
-- **19 checkpoints** com 270 testes, em cinco partes. Parte 1, o arquivo: varint, registro, página e pager. Parte 2, a árvore: cursor, inserir, remover e índice. Parte 3, a consulta: catálogo, operadores, junção e planner. Parte 4, a queda: WAL, recuperação, checkpoint e snapshot. Parte 5, mais perto do SQLite: afinidade de tipo, ALTER TABLE e o índice compartilhado. Você escreve cada peça em TypeScript, dentro do app.
-- **13 leituras**, de uma a três por parte, do que um banco promete ao que um banco de verdade tem além deste curso.
+- **19 checkpoints** com 302 testes, em cinco partes. Parte 1, o arquivo: varint, registro, página e pager. Parte 2, a árvore: cursor, inserir, remover e índice. Parte 3, a consulta: catálogo, operadores, junção e planner. Parte 4, a queda: WAL, recuperação, checkpoint e snapshot. Parte 5, mais perto do SQLite: afinidade de tipo, ALTER TABLE e o índice compartilhado. Você escreve cada peça em TypeScript, dentro do app.
+- **15 leituras**, de duas a quatro por parte, do que um banco promete ao que um banco de verdade tem além deste curso.
+- **67 figuras**, 50 nas leituras e 17 nos checkpoints: insira linhas até uma página se dividir, desça um rowid pela árvore, veja duas conexões perderem uma soma, corte a energia entre dois syncs.
 - **Banco de bolso:** um console de SQL sobre um arquivo no formato do SQLite. Depois de cada comando ele mostra o plano e, passo a passo, que páginas foram lidas, gravadas, divididas e liberadas, e desenha as páginas do arquivo, a árvore da tabela e os quadros do `-wal`.
 - **Queda de energia:** um roteiro roda enquanto o disco anota cada gravação e cada sync; você corta a energia depois de qualquer uma delas e reabre os arquivos, com o log desligado e ligado.
 - **Dois processos:** este banco e o `/usr/bin/sqlite3` abrem um arquivo ao mesmo tempo; três roteiros rodam passo a passo e mostram as travas, o cabeçalho do `-shm`, as marcas de leitura e o log depois de cada passo.
-- **Desafios:** o banco inteiro sobre 100.000 linhas contra um limite de páginas lidas, e todo corte de energia de três roteiros.
+- **Desafios:** sete, com o banco inteiro sobre 100.000 linhas contra um limite de páginas lidas, e todo corte de energia de três roteiros.
 - **Minhas peças:** um seletor faz os laboratórios rodarem com as peças que você escreveu no lugar das de referência, cada uma na última versão que passou nos testes.
 - **Conferir com o SQLite:** abre o mesmo arquivo, e o `-wal` dele, no `sqlite3` que vem no macOS, roda o `PRAGMA integrity_check`, compara quantas linhas cada tabela tem e as linhas da última consulta.
 - **76 dicas**, quatro por checkpoint, uma de cada vez, e a peça de referência a um clique, depois de uma confirmação.
@@ -112,7 +113,7 @@ Embaixo de cada comando, o registro diz quantas páginas ele tocou, quantas leu 
 
 ![A vista Árvore da tabela cliente depois dos comandos de exemplo: a raiz na página 2 sobre quatro folhas, cada uma com os rowids que guarda](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/courses/database/tree.png)
 
-**Referência** e **Minhas peças** trocam quem roda os comandos. Com **Minhas peças**, cada peça sua que passou em todos os testes entra no lugar da de referência, na última versão que passou: mexer numa peça nunca quebra o laboratório no meio do caminho, e o código novo entra quando passar de novo. Um aviso diz quais estão em uso. Uma peça que não carrega deixa a referência no lugar e o aviso diz qual falhou; um comando que passa de 20 segundos, quase sempre um laço infinito numa peça, é interrompido. Um comando que falha não muda nada no arquivo.
+**Referência** e **Minhas peças** trocam quem roda os comandos. Com **Minhas peças**, cada peça sua que passou em todos os testes entra no lugar da de referência, na última versão que passou: mexer numa peça nunca quebra o laboratório no meio do caminho, e o código novo entra quando passar de novo. Um aviso diz quais estão em uso. Uma peça que não carrega deixa a referência no lugar e o aviso diz qual falhou; um comando que passa do prazo, de 20 segundos ou mais quando ele mexe em muitas linhas, é interrompido. **Parar** (⌘.) encerra um antes disso. Um comando que falha ou é interrompido não muda nada no arquivo.
 
 No modo WAL, uma terceira vista, **Log**, lista o `-wal` quadro a quadro: a página que cada um guarda, os quadros de commit com o tamanho do banco, as somas, e se o quadro é a cópia mais nova, se já foi copiado de volta ou se ficou fora do último commit. A linha do cabeçalho mostra os sais e quantos checkpoints houve; as marcas mostram até onde vai o último commit, até onde o checkpoint já copiou e onde termina o snapshot de cada leitor. No mapa de páginas, uma página cuja versão mais nova está no log avisa. Um seletor ao lado da linha de comando escolhe a conexão **A** ou **B**: um `BEGIN` e um `DELETE` na A, depois um `SELECT` na B, mostram a B ainda lendo o snapshot dela, e uma escrita na B enquanto a A escreve responde `database is locked`.
 
@@ -144,19 +145,23 @@ Três roteiros rodam um passo por vez: **um leitor que não espera** mantém o s
 
 ## Desafios
 
-Cinco desafios rodam o banco inteiro com as peças em uso. Cada consulta abre um arquivo de 100.000 clientes montado uma vez com a referência, com o cache vazio, então toda página lida conta, e as linhas dela são comparadas com as da referência.
+Sete desafios rodam o banco inteiro com as peças em uso. Cada consulta abre um arquivo com 100.000 clientes e 20.000 vendas, montado uma vez com a referência, com o cache vazio, então toda página lida conta, e as linhas dela são comparadas com as da referência.
 
 | Desafio | Consulta | Limite |
 | --- | --- | --- |
 | Uma linha pela chave | `SELECT * FROM customer WHERE id = 77777` | 4 páginas |
 | Uma linha pelo nome | `SELECT id, city FROM customer WHERE name = 'client 31337'` | 8 páginas |
+| Só o que o índice tem | `SELECT id FROM customer WHERE name = 'client 31337'` | 4 páginas |
 | As dez primeiras | `SELECT * FROM customer ORDER BY id LIMIT 10` | 4 páginas |
 | Visitas e lojas | `SELECT v.id, s.id FROM visit v JOIN store s ON s.city = v.city` | as duas tabelas uma vez, mais uma página |
+| Um quinto da tabela | `SELECT count(*), sum(points) FROM sale WHERE place < 200` | a tabela uma vez, mais uma página |
 | Sobreviver a todo corte | os três roteiros da Queda de energia com WAL, em todo ponto de corte | nenhum corte pode quebrar |
 
-Os limites são páginas, e não tempo: as mesmas peças leem as mesmas páginas em qualquer Mac. O inspetor mostra o plano que o seu planner escolheu.
+Os limites são páginas, e não tempo: as mesmas peças leem as mesmas páginas em qualquer Mac. O inspetor mostra o plano que o seu planner escolheu e, em três das consultas, quanto a mesma pergunta custa por outro caminho.
 
-![Desafios com as soluções de referência: os cinco passaram, com as páginas lidas contra cada limite, e o plano da junção no inspetor](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/courses/database/challenges.png)
+**Um quinto da tabela** vai além do curso: as regras fixas do checkpoint 12 usam o índice e passam do limite de propósito, também com as peças de referência. Para passar, o seu planner precisa comparar custos com as estatísticas que o desafio entrega.
+
+![Desafios com as soluções de referência: as páginas lidas contra cada limite, o intervalo de um quinto da tabela passando do seu de propósito, e o plano da junção no inspetor](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/courses/database/challenges.png)
 
 ## Leituras
 
@@ -165,10 +170,12 @@ Os limites são páginas, e não tempo: as mesmas peças leem as mesmas páginas
 | 1 | O que um banco promete | quatro promessas, o arquivo como contrato e as oito peças que cumprem as duas primeiras |
 | 1 | Bytes, bits e hexadecimal | hexadecimal, máscaras e deslocamentos, big-endian, números negativos, `Uint8Array` e `DataView` |
 | 1 | Páginas, e não linhas | por que um banco lê em blocos, o cabeçalho do arquivo, as quatro áreas de uma página, uma linha em bytes |
+| 1 | Páginas na memória | o que o pager guarda e o que tira da memória, a página suja, a varredura que esvazia o cache, quando gravar, a lista de páginas livres |
 | 2 | Por que uma B+tree | páginas internas largas, linhas só nas folhas, divisões que fazem a árvore crescer por cima, o que a remoção faz |
-| 2 | Índice é outra árvore | uma chave feita do valor e do rowid, duas descidas por linha, o que um índice custa em cada escrita |
+| 2 | Índice é outra árvore | uma chave feita do valor e do rowid, duas descidas por linha e quando uma basta, o que um índice custa em cada escrita |
 | 3 | De texto a plano | parser, binder, planner e executor, o esquema como tabela na página 1, e as regras que o SQLite segue sem estatísticas |
 | 3 | Uma linha de cada vez | operadores que puxam linhas, os que precisam ver tudo antes, `NULL` como desconhecido, três jeitos de juntar, contar páginas |
+| 4 | O que é uma transação | o que cada letra de ACID promete e quem a entrega, a soma que some quando duas conexões leem ao mesmo tempo, por que esperar o disco é o que custa |
 | 4 | O que o disco garante | caches de escrita e `fsync`, páginas rasgadas, o journal de rollback contra o log, o que a Queda de energia faz em cada corte |
 | 4 | Muitos leitores, um escritor | um snapshot como um número, por que o checkpoint espera o leitor mais antigo, o `database is locked`, e o que o `-shm` acrescenta |
 | 4 | O que falta para um banco de verdade | processos que dividem o `-shm`, páginas de overflow, `VACUUM` e o resto do SQL |
@@ -180,7 +187,7 @@ Onde o assunto encosta no curso de SQL, a leitura aponta para o capítulo dele s
 
 ## Visão geral
 
-O curso abre num mapa das dezenove peças em cinco camadas: em cima, a parte mais perto do SQLite (tipos, `ALTER TABLE` e o índice compartilhado), sobre a consulta, a consulta em cima da árvore, a árvore em cima do arquivo, o log embaixo deles e, embaixo de tudo, as páginas de 4.096 bytes e o `-wal` que o `sqlite3` lê. Cada peça aparece como sua (passa em todos os testes), em construção ou ainda de referência. Escolher uma mostra, no inspetor, o que você escreve nela, o capítulo, quantos testes passam e um botão para abri-la.
+O curso abre com um cartão que leva à primeira leitura por abrir ou à próxima peça, sobre um mapa das dezenove peças em cinco camadas: em cima, a parte mais perto do SQLite (tipos, `ALTER TABLE` e o índice compartilhado), sobre a consulta, a consulta em cima da árvore, a árvore em cima do arquivo, o log embaixo deles e, embaixo de tudo, as páginas de 4.096 bytes e o `-wal` que o `sqlite3` lê. Cada peça aparece como sua (passa em todos os testes), em construção ou ainda de referência. Escolher uma mostra, no inspetor, o que você escreve nela, o capítulo, quantos testes passam e um botão para abri-la.
 
 ![Visão geral do Banco de dados: o mapa das dezenove peças em cinco camadas, com a afinidade, o ALTER TABLE e o índice compartilhado em cima, e a Varint, a peça escolhida, no inspetor](https://raw.githubusercontent.com/spider8/learn-things/main/docs/screenshots/pt-BR/courses/database/overview.png)
 
@@ -193,7 +200,7 @@ Linhas maiores que uma página (o limite é 4.061 bytes numa tabela e 1.002 numa
 Os testes do Banco de dados no `swift test` conferem que:
 
 - nos dois idiomas, cada solução de referência passa em todos os testes do checkpoint, e o código inicial falha num valor esperado, e não numa exceção;
-- 233 respostas erradas plausíveis, de 6 a 23 por checkpoint, falham em pelo menos um teste nos dois idiomas;
+- 332 respostas erradas plausíveis, de 6 a 34 por checkpoint, falham em pelo menos um teste nos dois idiomas;
 - um laço infinito estoura o prazo só do teste em que roda;
 - todo passo que desenha uma página ou uma árvore tem a forma que a tela espera;
 - o arquivo que a referência grava passa no `integrity_check` do `/usr/bin/sqlite3` com as mesmas contagens de linhas, e as oito soluções, carregadas como peças suas, gravam o mesmo arquivo que a referência, byte a byte;
@@ -205,7 +212,8 @@ Os testes do Banco de dados no `swift test` conferem que:
 - este banco e o `/usr/bin/sqlite3` dividem um arquivo no modo WAL: cada roteiro de Dois processos imprime o que diz nos dois idiomas, com o cabeçalho do `-shm` válido depois de cada passo, uma marca de leitura segura o checkpoint do `sqlite3`, a trava de escrita é vista pelo outro processo, o log recomeça com sais que o `sqlite3` lê, e os roteiros rodam iguais com as soluções como suas peças;
 - com o log, todo corte dos três roteiros da Queda de energia sobrevive, e um corte no meio de um commit deixa arquivos que o `sqlite3` lê como ok; sem log, algum corte das inserções quebra;
 - as quatro formas do `ALTER TABLE` deixam um arquivo que o `sqlite3` lê como ok, com as mesmas linhas, as linhas antigas leem o `DEFAULT`, e um `ALTER` recusado deixa o arquivo como estava;
-- os cinco Desafios passam com as peças de referência;
+- seis dos Desafios passam com as peças de referência, e o que vai além do curso não, até o planner comparar custos;
+- o que as figuras desenham sai das peças, ou é comparado com o `sqlite3`;
 - os dois idiomas têm os mesmos checkpoints, dicas, regras, testes e capítulos, o mesmo código inicial e a mesma solução fora os comentários, nenhum português no texto em inglês e nenhum inglês na prosa em português.
 
 Três scripts de Node rodam as mesmas peças fora do app:
@@ -258,7 +266,7 @@ cd learn-things && ./build.sh run -route database
 |---|---|
 | [TCP do zero](https://github.com/spider8/build-your-tcp/blob/main/README.pt-BR.md) | uma pilha TCP/IP e um servidor HTTP/1.1 em cima dela, peça por peça, em TypeScript |
 | [SQL a fundo](https://github.com/spider8/learn-sql/blob/main/README.pt-BR.md) | SQL do modelo relacional a índices, planos e concorrência, num PostgreSQL de verdade |
-| [Parsers na prática](https://github.com/spider8/parsers/blob/main/README.pt-BR.md) | gramáticas e as principais técnicas de parsing, da descida recursiva ao Earley, com 25 parsers para escrever em TypeScript |
+| [Parsers na prática](https://github.com/spider8/parsers/blob/main/README.pt-BR.md) | gramáticas e as principais técnicas de parsing, da descida recursiva ao Earley, com 32 exercícios para resolver em TypeScript |
 | [Aprenda Rust](https://github.com/spider8/learn-rust/blob/main/README.pt-BR.md) | Rust com o compilador ao lado, de ownership a async e unsafe |
 | [Aprenda Go](https://github.com/spider8/learn-go/blob/main/README.pt-BR.md) | Go do primeiro programa a goroutines, mutexes e genéricos, corrigido pelo `go test` |
 | [Aprenda shell](https://github.com/spider8/learn-shell/blob/main/README.pt-BR.md) | scripts de shell no bash do Mac, do `printf` ao `trap`, e guias de grep, sed e awk |
